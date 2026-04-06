@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Andrés 90 días">
+<title>Del Tamas al Movimiento · Andrés</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAF8F4;color:#1a1a1a;min-height:100vh}
+.app{max-width:500px;margin:0 auto;padding:0 14px 40px}
+.hdr{text-align:center;padding:22px 0 16px;border-bottom:1px solid #E8E0D0;margin-bottom:0}
+.hdr-name{font-size:22px;font-weight:600;color:#1a1a1a;letter-spacing:-.3px}
+.hdr-sub{font-size:13px;color:#888;margin-top:4px}
+.badge{display:inline-block;background:#FDF3E3;color:#7A500F;border:1px solid #E8C97A;border-radius:20px;font-size:12px;font-weight:600;padding:4px 14px;margin-top:10px}
+.day-nav{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 0;border-bottom:1px solid #E8E0D0;margin-bottom:16px}
+.day-nav button{width:36px;height:36px;border-radius:50%;border:1px solid #D5C9B8;background:#fff;color:#333;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.day-nav button:active{background:#F5EDD8}
+.day-input-wrap{display:flex;align-items:center;gap:6px}
+.day-input-wrap label{font-size:13px;color:#888;white-space:nowrap}
+.day-input{width:58px;font-size:16px;font-weight:600;text-align:center;padding:6px 8px;border:1px solid #D5C9B8;border-radius:10px;background:#FAFAF8;color:#1a1a1a;-webkit-appearance:none;appearance:none}
+.day-input:focus{border-color:#C8933A;outline:none;background:#fff}
+.day-date{font-size:12px;color:#888;text-align:center;margin-top:2px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;font-size:12px;padding:7px 15px;border-radius:20px;border:1px solid #D5C9B8;background:#fff;color:#666;cursor:pointer;font-weight:500}
+.tabs button.on{background:#FDF3E3;color:#7A500F;border-color:#E8C97A;font-weight:600}
+.sec{display:none}
+.sec.on{display:block}
+.card{background:#fff;border:1px solid #E8E0D0;border-radius:14px;padding:16px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.lbl{font-size:13px;color:#666;margin-bottom:5px;margin-top:12px}
+.lbl:first-of-type{margin-top:0}
+input[type=text],input[type=number],input[type=time],textarea,select{width:100%;font-size:14px;padding:9px 12px;border:1px solid #D5C9B8;border-radius:10px;background:#FAFAF8;color:#1a1a1a;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#C8933A;background:#fff}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.btn-add{width:100%;padding:11px;background:#C8933A;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn-add:active{background:#A87830}
+.entries{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.entry{background:#F9F5EE;border-radius:10px;padding:10px 13px;font-size:13px;color:#333;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;line-height:1.4}
+.entry .etxt{flex:1}
+.entry .emom{font-weight:600;color:#7A500F}
+.entry .edel{font-size:20px;color:#ccc;cursor:pointer;flex-shrink:0;line-height:1}
+.entry .edel:hover{color:#C0392B}
+.ctr-block{padding:12px 0;border-bottom:1px solid #F0E8D8}
+.ctr-block:last-child{border-bottom:none;padding-bottom:0}
+.ctr-row{display:flex;align-items:center;gap:10px}
+.ctr-lbl{font-size:14px;color:#333;flex:1}
+.ctr-val{font-size:24px;font-weight:600;color:#1a1a1a;min-width:40px;text-align:center}
+.ctr-btns{display:flex;gap:8px;align-items:center}
+.ctr-btns button{width:36px;height:36px;border-radius:50%;border:1px solid #D5C9B8;background:#fff;color:#333;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ctr-btns button:active{background:#F5EDD8;border-color:#C8933A}
+.tog-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #F0E8D8}
+.tog-row:last-child{border-bottom:none;padding-bottom:0}
+.tog-lbl{font-size:14px;color:#333;line-height:1.3;padding-right:12px}
+.tog{position:relative;width:46px;height:26px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;cursor:pointer;inset:0;background:#D5C9B8;border-radius:13px;transition:.2s}
+.tog-sl:before{content:"";position:absolute;height:20px;width:20px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+input:checked+.tog-sl{background:#C8933A}
+input:checked+.tog-sl:before{transform:translateX(20px)}
+.extra-block{margin-top:10px;padding:12px;background:#FAF5EC;border-radius:10px;border:1px solid #F0E4C0}
+.alarm-form{display:flex;flex-direction:column;gap:10px}
+.alarm-item{background:#FAF5EC;border:1px solid #EDD9A3;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.alarm-time{font-size:22px;font-weight:600;color:#1a1a1a}
+.alarm-desc{font-size:12px;color:#888;margin-top:3px}
+.alarm-del{font-size:22px;color:#ccc;cursor:pointer;padding:0 4px}
+.alarm-del:hover{color:#C0392B}
+.alarm-note{font-size:12px;color:#888;line-height:1.6;margin-top:10px;padding:10px 12px;background:#F5F0E8;border-radius:10px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat-box{background:#fff;border:1px solid #E8E0D0;border-radius:12px;padding:14px 8px;text-align:center}
+.stat-num{font-size:26px;font-weight:600;color:#1a1a1a}
+.stat-lbl{font-size:11px;color:#999;margin-top:3px;line-height:1.3}
+.prog-wrap{background:#E8E0D0;border-radius:8px;height:10px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;background:#C8933A;border-radius:8px;transition:width .6s}
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-top:6px}
+.phase-badge{display:inline-block;font-size:11px;font-weight:600;padding:4px 12px;border-radius:12px;margin-bottom:12px}
+.phase1{background:#FDF3E3;color:#7A500F;border:1px solid #E8C97A}
+.phase2{background:#E1F5EE;color:#085041;border:1px solid #5DCAA5}
+.phase3{background:#EEEDFE;color:#3C3489;border:1px solid #AFA9EC}
+.checklist-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F0E8D8;font-size:14px}
+.checklist-item:last-child{border-bottom:none}
+.check-ok{color:#1D9E75;font-weight:500}
+.check-no{color:#666}
+.check-badge-ok{font-size:11px;color:#1D9E75;background:#E1F5EE;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.check-badge-no{font-size:11px;color:#999;background:#F5F0E8;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.heatmap{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.hm-cell{height:22px;border-radius:4px;background:#F0E8D8}
+.hm-cell.done{background:#C8933A}
+.hm-cell.today{background:#E8C97A;border:2px solid #C8933A}
+.empty-msg{font-size:13px;color:#bbb;text-align:center;padding:14px 0;font-style:italic}
+.nota-quote{font-size:13px;color:#888;line-height:1.6;font-style:italic;padding:10px 14px;border-left:3px solid #E8C97A;background:#FDFAF4;border-radius:0 8px 8px 0;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-name">Del Tamas al Movimiento 🔥</div>
+    <div class="hdr-sub">Tu tracker personal, Andrés</div>
+    <div class="badge" id="dayBadge">Día 0 · 6 abr</div>
+  </div>
+
+  <div class="day-nav">
+    <button onclick="changeDay(-1)">‹</button>
+    <div style="text-align:center">
+      <div class="day-input-wrap">
+        <label for="dayInput">Día</label>
+        <input class="day-input" type="number" id="dayInput" min="0" max="90" value="0" onchange="jumpToDay(this.value)">
+        <label for="dayInput">de 90</label>
+      </div>
+      <div class="day-date" id="dayDate">6 abr 2025</div>
+    </div>
+    <button onclick="changeDay(1)">›</button>
+  </div>
+
+  <div class="tabs">
+    <button class="on" onclick="goTab('comidas',this)">🍽 Comidas</button>
+    <button onclick="goTab('habitos',this)">📊 Hábitos</button>
+    <button onclick="goTab('cuerpo',this)">💪 Ejercicio</button>
+    <button onclick="goTab('familia',this)">❤️ Familia</button>
+    <button onclick="goTab('alarmas',this)">⏰ Alarmas</button>
+    <button onclick="goTab('resumen',this)">📈 Resumen</button>
+  </div>
+
+  <div id="sec-comidas" class="sec on">
+    <div class="nota-quote">"Kapha necesita comida caliente, liviana y especiada. Una mejora a la vez."</div>
+    <div class="card">
+      <div class="card-title">¿Qué comiste hoy?</div>
+      <div class="lbl">Momento</div>
+      <select id="cMomento"><option>Desayuno</option><option>Almuerzo</option><option>Merienda</option><option>Cena</option><option>Colación</option></select>
+      <div class="lbl">¿Qué comiste?</div>
+      <textarea id="cDesc" placeholder="Ej: avena con frutas, mate con tostadas..."></textarea>
+      <div class="lbl">¿Fue caliente?</div>
+      <select id="cCaliente"><option value="si">Sí, caliente 🔥</option><option value="temp">Tibio 🌡️</option><option value="no">No, frío</option></select>
+      <button class="btn-add" onclick="addComida()">+ Agregar</button>
+      <div class="entries" id="comidaList"></div>
+    </div>
+  </div>
+
+  <div id="sec-habitos" class="sec">
+    <div class="card">
+      <div class="card-title">Contadores del día</div>
+      <div class="ctr-block">
+        <div class="ctr-row">
+          <span class="ctr-lbl">🚬 Cigarrillos fumados</span>
+          <div class="ctr-btns">
+            <button onclick="adj('cig',-1)">−</button>
+            <span class="ctr-val" id="cig-val">0</span>
+            <button onclick="adj('cig',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="ctr-block">
+        <div class="ctr-row">
+          <span class="ctr-lbl">🍷 Vasos de alcohol</span>
+          <div class="ctr-btns">
+            <button onclick="adj('alc',-1)">−</button>
+            <span class="ctr-val" id="alc-val">0</span>
+            <button onclick="adj('alc',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="ctr-block">
+        <div class="ctr-row">
+          <span class="ctr-lbl">📱 Horas con el celular</span>
+          <div class="ctr-btns">
+            <button onclick="adj('cel',-1)">−</button>
+            <span class="ctr-val" id="cel-val">0</span>
+            <button onclick="adj('cel',1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Meditación y respiración</div>
+      <div class="tog-row">
+        <span class="tog-lbl">Hice meditación hoy</span>
+        <label class="tog"><input type="checkbox" id="togMed" onchange="saveTog('med',this.checked);document.getElementById('med-extra').style.display=this.checked?'block':'none'"><span class="tog-sl"></span></label>
+      </div>
+      <div id="med-extra" class="extra-block" style="display:none">
+        <div class="lbl" style="margin-top:0">Minutos de meditación</div>
+        <input type="number" id="medMin" placeholder="10" min="1" max="120" onchange="saveField('medMin',this.value)">
+        <div class="lbl">Tipo (ej: Kapalabhati, observación, silencio)</div>
+        <input type="text" id="medTipo" placeholder="Kapalabhati..." onchange="saveField('medTipo',this.value)">
+      </div>
+      <div class="tog-row">
+        <span class="tog-lbl">Hice respiración Kapalabhati al despertar</span>
+        <label class="tog"><input type="checkbox" id="togResp" onchange="saveTog('resp',this.checked)"><span class="tog-sl"></span></label>
+      </div>
+      <div class="tog-row">
+        <span class="tog-lbl">Tomé agua tibia con jengibre / limón</span>
+        <label class="tog"><input type="checkbox" id="togAgua" onchange="saveTog('agua',this.checked)"><span class="tog-sl"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-cuerpo" class="sec">
+    <div class="card">
+      <div class="card-title">Movimiento del día</div>
+      <div class="tog-row">
+        <span class="tog-lbl">Me moví hoy 💪</span>
+        <label class="tog"><input type="checkbox" id="togEj" onchange="saveTog('ej',this.checked);document.getElementById('ej-form').style.display=this.checked?'block':'none'"><span class="tog-sl"></span></label>
+      </div>
+      <div id="ej-form" class="extra-block" style="display:none">
+        <div class="lbl" style="margin-top:0">Tipo de ejercicio</div>
+        <select id="ejTipo" onchange="saveField('ejTipo',this.value)">
+          <option>Caminata</option><option>Yoga restaurativo</option><option>Yoga dinámico</option>
+          <option>Natación</option><option>Bici</option><option>Pesas ligeras</option>
+          <option>Stretching nocturno</option><option>Fútbol con Emiliano</option>
+          <option>Bici con Emiliano</option><option>Otro</option>
+        </select>
+        <div class="lbl">Si es otro, aclaralo</div>
+        <input type="text" id="ejOtro" placeholder="Describí el ejercicio..." onchange="saveField('ejOtro',this.value)">
+        <div class="lbl">Minutos de ejercicio</div>
+        <input type="number" id="ejMin" placeholder="30" min="1" max="300" onchange="saveField('ejMin',this.value)">
+        <div class="lbl">¿Cómo te sentiste?</div>
+        <select id="ejSens" onchange="saveField('ejSens',this.value)">
+          <option>Bien, con energía</option><option>Regular, me costó arrancar</option>
+          <option>Cansado pero lo hice igual</option><option>Con ganas de más</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-familia" class="sec">
+    <div class="nota-quote">"10 minutos sin teléfono con tu hijo — el mismo momento cada día. Eso reconstruye el vínculo."</div>
+    <div class="card">
+      <div class="card-title">Tiempo con Larissa</div>
+      <div class="tog-row">
+        <span class="tog-lbl">Tiempo de calidad con Larissa (sin celu)</span>
+        <label class="tog"><input type="checkbox" id="togLar" onchange="saveTog('lar',this.checked);document.getElementById('lar-extra').style.display=this.checked?'block':'none'"><span class="tog-sl"></span></label>
+      </div>
+      <div id="lar-extra" class="extra-block" style="display:none">
+        <div class="lbl" style="margin-top:0">Cuántos minutos</div>
+        <input type="number" id="larMin" placeholder="20" min="1" onchange="saveField('larMin',this.value)">
+        <div class="lbl">¿Qué hicieron juntos?</div>
+        <input type="text" id="larQue" placeholder="Caminamos, charlamos, cocinamos..." onchange="saveField('larQue',this.value)">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tiempo con Emiliano</div>
+      <div class="tog-row">
+        <span class="tog-lbl">Tiempo de calidad con Emiliano (sin celu)</span>
+        <label class="tog"><input type="checkbox" id="togEmi" onchange="saveTog('emi',this.checked);document.getElementById('emi-extra').style.display=this.checked?'block':'none'"><span class="tog-sl"></span></label>
+      </div>
+      <div id="emi-extra" class="extra-block" style="display:none">
+        <div class="lbl" style="margin-top:0">Cuántos minutos</div>
+        <input type="number" id="emiMin" placeholder="15" min="1" onchange="saveField('emiMin',this.value)">
+        <div class="lbl">¿Qué hicieron juntos?</div>
+        <input type="text" id="emiQue" placeholder="Jugamos, bici, fútbol, dibujamos..." onchange="saveField('emiQue',this.value)">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Nota del día</div>
+      <textarea id="notaDia" placeholder="¿Cómo te sentiste hoy? ¿Algo para registrar? Sin juicio, solo observación..." onchange="saveField('notaDia',this.value)" style="min-height:80px"></textarea>
+    </div>
+  </div>
+
+  <div id="sec-alarmas" class="sec">
+    <div class="card">
+      <div class="card-title">Nuevo recordatorio</div>
+      <div class="alarm-form">
+        <div>
+          <div class="lbl" style="margin-top:0">Hora</div>
+          <input type="time" id="aHora" value="07:00">
+        </div>
+        <div>
+          <div class="lbl">Para qué</div>
+          <select id="aTipo">
+            <option>Kapalabhati matutino</option><option>Agua tibia con jengibre</option>
+            <option>Desayuno caliente</option><option>Almuerzo</option>
+            <option>Ejercicio / caminata</option><option>Tiempo con Emiliano</option>
+            <option>Tiempo con Larissa</option><option>Meditación</option>
+            <option>Reducir un cigarrillo</option><option>Apagar el teléfono</option>
+            <option>Diario personal (3 líneas)</option><option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Mensaje personalizado (opcional)</div>
+          <input type="text" id="aMensaje" placeholder="Ej: ¡Dale Andrés, 10 minutos nada más!">
+        </div>
+        <div>
+          <div class="lbl">Se repite</div>
+          <select id="aRepeat">
+            <option value="Todos los días">Todos los días</option>
+            <option value="Lunes a viernes">Lunes a viernes</option>
+            <option value="Fines de semana">Fines de semana</option>
+            <option value="Una sola vez">Una sola vez</option>
+          </select>
+        </div>
+        <button class="btn-add" onclick="addAlarm()">+ Agregar alarma</button>
+      </div>
+      <div class="alarm-note">
+        💡 <strong>Para notificaciones reales en el celu:</strong> abrí el calendario de tu teléfono y creá un evento con el mismo horario. Esta app guarda el registro aunque no tenga notificaciones automáticas.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alarmas activas</div>
+      <div id="alarmList"><div class="empty-msg">Sin alarmas todavía</div></div>
+    </div>
+  </div>
+
+  <div id="sec-resumen" class="sec">
+    <div class="card">
+      <div class="card-title">Tu progreso</div>
+      <div id="phaseLabel"></div>
+      <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div class="prog-lbl"><span id="progDias">Día 0 de 90</span><span id="progPct">0%</span></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="st-cig">0</div><div class="stat-lbl">cigarrillos hoy</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-alc">0</div><div class="stat-lbl">vasos de alcohol</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-cel">0</div><div class="stat-lbl">horas de celu</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Checklist de hoy</div>
+      <div id="checkList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Mapa de 90 días</div>
+      <div class="heatmap" id="heatmap"></div>
+      <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:#999">
+        <span>🟧 Registrado</span><span>🟨 Hoy</span><span>⬜ Sin registro</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const START=new Date(2025,3,6);
+let curDay=0;
+function key(d){return'andres_day_'+d}
+function alarmKey(){return'andres_alarms'}
+function getData(d){try{const r=localStorage.getItem(key(d));return r?JSON.parse(r):def()}catch(e){return def()}}
+function def(){return{comidas:[],cig:0,alc:0,cel:0,med:false,resp:false,agua:false,ej:false,lar:false,emi:false,fields:{}}}
+function setData(d,data){try{localStorage.setItem(key(d),JSON.stringify(data))}catch(e){}}
+function getAlarms(){try{const r=localStorage.getItem(alarmKey());return r?JSON.parse(r):[]}catch(e){return[]}}
+function setAlarms(a){try{localStorage.setItem(alarmKey(),JSON.stringify(a))}catch(e){}}
+function dateOfDay(d){const dt=new Date(START);dt.setDate(dt.getDate()+d);return dt.toLocaleDateString('es-AR',{day:'numeric',month:'short'})}
+function todayNum(){const n=new Date();n.setHours(0,0,0,0);const s=new Date(START);s.setHours(0,0,0,0);return Math.round((n-s)/86400000)}
+function changeDay(n){curDay=Math.max(0,Math.min(90,curDay+n));renderAll()}
+function jumpToDay(v){const n=parseInt(v);if(isNaN(n))return;curDay=Math.max(0,Math.min(90,n));renderAll()}
+function goTab(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='resumen')renderResumen();
+}
+function renderAll(){
+  const today=todayNum();
+  const isToday=(curDay===today);
+  document.getElementById('dayBadge').textContent='Día '+curDay+' · '+dateOfDay(curDay);
+  document.getElementById('dayInput').value=curDay;
+  document.getElementById('dayDate').textContent=(isToday?'Hoy · ':'')+dateOfDay(curDay);
+  document.getElementById('dayBadge').textContent='Día '+curDay+' · '+dateOfDay(curDay);
+  const data=getData(curDay);
+  renderComidas(data);renderHabitos(data);renderCuerpo(data);renderFamilia(data);renderAlarms();
+  if(document.getElementById('sec-resumen').classList.contains('on'))renderResumen();
+}
+function renderComidas(data){
+  const el=document.getElementById('comidaList');
+  if(!data.comidas.length){el.innerHTML='<div class="empty-msg">Sin comidas registradas todavía</div>';return}
+  el.innerHTML=data.comidas.map((c,i)=>`<div class="entry"><div class="etxt"><span class="emom">${c.momento}</span> — ${c.desc} ${c.caliente==='si'?'🔥':c.caliente==='temp'?'🌡️':''}</div><div class="edel" onclick="delComida(${i})">×</div></div>`).join('');
+}
+function addComida(){
+  const desc=document.getElementById('cDesc').value.trim();
+  if(!desc)return;
+  const data=getData(curDay);
+  data.comidas.push({momento:document.getElementById('cMomento').value,desc,caliente:document.getElementById('cCaliente').value});
+  setData(curDay,data);document.getElementById('cDesc').value='';renderComidas(data);
+}
+function delComida(i){const data=getData(curDay);data.comidas.splice(i,1);setData(curDay,data);renderComidas(data)}
+function adj(field,n){const data=getData(curDay);data[field]=Math.max(0,(data[field]||0)+n);setData(curDay,data);document.getElementById(field+'-val').textContent=data[field]}
+function saveTog(field,val){const data=getData(curDay);data[field]=val;setData(curDay,data)}
+function saveField(id,val){const data=getData(curDay);if(!data.fields)data.fields={};data.fields[id]=val;setData(curDay,data)}
+function renderHabitos(data){
+  document.getElementById('cig-val').textContent=data.cig||0;
+  document.getElementById('alc-val').textContent=data.alc||0;
+  document.getElementById('cel-val').textContent=data.cel||0;
+  document.getElementById('togMed').checked=data.med||false;
+  document.getElementById('togResp').checked=data.resp||false;
+  document.getElementById('togAgua').checked=data.agua||false;
+  document.getElementById('med-extra').style.display=data.med?'block':'none';
+  const f=data.fields||{};
+  ['medMin','medTipo'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=f[id]||''});
+}
+function renderCuerpo(data){
+  document.getElementById('togEj').checked=data.ej||false;
+  document.getElementById('ej-form').style.display=data.ej?'block':'none';
+  const f=data.fields||{};
+  ['ejTipo','ejOtro','ejMin','ejSens'].forEach(id=>{const el=document.getElementById(id);if(el&&f[id])el.value=f[id]});
+}
+function renderFamilia(data){
+  document.getElementById('togLar').checked=data.lar||false;
+  document.getElementById('lar-extra').style.display=data.lar?'block':'none';
+  document.getElementById('togEmi').checked=data.emi||false;
+  document.getElementById('emi-extra').style.display=data.emi?'block':'none';
+  const f=data.fields||{};
+  ['larMin','larQue','emiMin','emiQue','notaDia'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=f[id]||''});
+}
+function renderAlarms(){
+  const alarms=getAlarms();
+  const el=document.getElementById('alarmList');
+  if(!alarms.length){el.innerHTML='<div class="empty-msg">Sin alarmas todavía</div>';return}
+  const sorted=[...alarms].sort((a,b)=>a.hora.localeCompare(b.hora));
+  el.innerHTML=sorted.map((a,i)=>`<div class="alarm-item"><div><div class="alarm-time">${a.hora}</div><div class="alarm-desc">${a.tipo} · ${a.repeat}${a.msg?' · '+a.msg:''}</div></div><div class="alarm-del" onclick="delAlarm(${i})">×</div></div>`).join('');
+}
+function addAlarm(){
+  const hora=document.getElementById('aHora').value;
+  const tipo=document.getElementById('aTipo').value;
+  const msg=document.getElementById('aMensaje').value.trim();
+  const repeat=document.getElementById('aRepeat').value;
+  if(!hora)return;
+  const alarms=getAlarms();alarms.push({hora,tipo,msg,repeat});setAlarms(alarms);
+  document.getElementById('aMensaje').value='';renderAlarms();
+}
+function delAlarm(i){
+  const alarms=getAlarms();
+  const sorted=[...alarms].sort((a,b)=>a.hora.localeCompare(b.hora));
+  const rem=sorted[i];
+  const idx=alarms.findIndex(a=>a.hora===rem.hora&&a.tipo===rem.tipo&&a.msg===rem.msg);
+  if(idx>-1)alarms.splice(idx,1);setAlarms(alarms);renderAlarms();
+}
+function renderResumen(){
+  const d=curDay,pct=Math.round((d/90)*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progDias').textContent='Día '+d+' de 90';
+  document.getElementById('progPct').textContent=pct+'%';
+  let phase,pc;
+  if(d<=30){phase='Fase 1 · Estabilizar (días 1–30)';pc='phase1'}
+  else if(d<=60){phase='Fase 2 · Profundizar (días 31–60)';pc='phase2'}
+  else{phase='Fase 3 · Nueva identidad (días 61–90)';pc='phase3'}
+  document.getElementById('phaseLabel').innerHTML=`<div class="phase-badge ${pc}">${phase}</div>`;
+  const data=getData(d);
+  document.getElementById('st-cig').textContent=data.cig||0;
+  document.getElementById('st-alc').textContent=data.alc||0;
+  document.getElementById('st-cel').textContent=data.cel||0;
+  const checks=[
+    {lbl:'Kapalabhati al despertar',ok:data.resp},
+    {lbl:'Agua tibia con jengibre/limón',ok:data.agua},
+    {lbl:'Comida caliente registrada',ok:data.comidas&&data.comidas.some(c=>c.caliente==='si')},
+    {lbl:'Ejercicio / movimiento',ok:data.ej},
+    {lbl:'Meditación',ok:data.med},
+    {lbl:'Tiempo con Larissa sin celu',ok:data.lar},
+    {lbl:'Tiempo con Emiliano sin celu',ok:data.emi},
+  ];
+  document.getElementById('checkList').innerHTML=checks.map(c=>`<div class="checklist-item"><span class="${c.ok?'check-ok':'check-no'}">${c.ok?'✓':'○'} ${c.lbl}</span><span class="${c.ok?'check-badge-ok':'check-badge-no'}">${c.ok?'Hecho':'Pendiente'}</span></div>`).join('');
+  const hm=document.getElementById('heatmap');
+  const today=todayNum();
+  let cells='';
+  for(let i=0;i<90;i++){
+    const d2=getData(i);
+    const has=d2.comidas.length>0||d2.ej||d2.med||d2.resp||d2.lar||d2.emi;
+    const isT=(i===today);
+    cells+=`<div class="hm-cell ${has?'done':''} ${isT?'today':''}" title="Día ${i} · ${dateOfDay(i)}"></div>`;
+  }
+  hm.innerHTML=cells;
+}
+// Start on last day that has data, or today
+(function(){
+  let last=0;
+  for(let i=90;i>=0;i--){
+    try{const r=localStorage.getItem('andres_day_'+i);if(r){const d=JSON.parse(r);if(d.comidas&&d.comidas.length>0||d.ej||d.med||d.resp||d.lar||d.emi){last=i;break;}}}catch(e){}
+  }
+  curDay=last||Math.max(0,Math.min(90,todayNum()));
+})();
+renderAll();
+</script>
+</body>
+</html>
